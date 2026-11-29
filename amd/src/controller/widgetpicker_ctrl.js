@@ -31,7 +31,7 @@ import { getEditorOptions, getGlobalConfig, isManagePlugin } from '../options';
 import { getModalSrv } from '../service/modal_service';
 import { getTemplateSrv } from '../service/template_service';
 import { getUserStorage } from '../service/userstorage_service';
-import { buildFontCss, debounce, esc, genID, hashCode, removeRndFromCtx, searchComp, toggleClass } from '../util';
+import { debounce, esc, genID, getFontCss, hashCode, removeRndFromCtx, searchComp, toggleClass } from '../util';
 import Config from 'core/config';
 
 const { component } = Common;
@@ -81,14 +81,6 @@ export class WidgetPickerCtrl {
         this.storage = userStorage;
         /** @type {number} */
         this.scrollPos = 0;
-
-        // Must lazy load cssFonts to solve CORS issue in iframe previews.
-        if (!Common.fontCss && !this.fontCssPromise) {
-            this.fontCssPromise = buildFontCss(allCss);
-            this.fontCssPromise.then((css) => {
-                Common.fontCss = css;
-            });
-        }
     }
 
     isSelectMode() {
@@ -223,7 +215,7 @@ export class WidgetPickerCtrl {
                 <meta charset="utf-8">
                 <base href="about:srcdoc">
                 <link rel="stylesheet" href="${allCss}">
-                <style>${Common.fontCss}</style>
+                <style>${getFontCss(allCss)}</style>
             </head>
             <body>
                 ${widgetHtml}
@@ -246,6 +238,7 @@ export class WidgetPickerCtrl {
     }
 
     async createModal() {
+        getFontCss(allCss);
         /** @type {string} */
         const searchtext = this.storage.getFromSession("searchtext", "");
         const defaultViewMode = getGlobalConfig(this.editor, 'widgetpicker.viewmode', 'grid');

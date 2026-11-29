@@ -81,7 +81,7 @@ function findNodeAtObjectPath(cstNode, path) {
 
 /**
  * Creates a linter for CodeMirror
- * @param {import("zod").ZodSchema} schema
+ * @param {import("zod").ZodType} schema
  * @returns
  */
 export const createYamlZodLinter = (schema) => {
@@ -115,7 +115,7 @@ export const createYamlZodLinter = (schema) => {
             for (const issue of result.error.issues) {
                 // 4. Map the error path back to the CST node to get its position
                 const node = findNodeAtObjectPath(doc.contents, issue.path);
-                const range = node && node.range ? node.range : [0, view.state.doc.length];
+                const range = node?.range ?? [0, view.state.doc.length];
 
                 const isWarning = issue.message?.indexOf('[DEPRECATED]') >= 0;
                 diagnostics.push({

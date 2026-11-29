@@ -36,6 +36,5 @@ export default {
     jsAreaClassname: `${component}-jsarea`,
     pluginName: `${component}/plugin`,
     icon: component,
-    currentRelease: '1.5.6',
-    fontCss: ''
+    currentRelease: '1.5.6'
 };

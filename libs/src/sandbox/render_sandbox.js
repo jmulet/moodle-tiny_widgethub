@@ -249,12 +249,16 @@ function onChannelMessage(e) {
 }
 
 const channel = new MessageChannel();
+const parentOrigin = document.documentElement.dataset.parentOrigin;
+if (!parentOrigin || new URL(parentOrigin).origin !== parentOrigin) {
+    throw new Error('Invalid parent origin');
+}
 window.parent.postMessage(
     Object.assign(Object.create(null), {
         type: 'tiny_widgethub_render_sandbox_init',
         status: 'ready'
     }),
-    '*',
+    parentOrigin,
     [channel.port2]
 );
 port1 = channel.port1;

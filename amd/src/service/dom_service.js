@@ -14,7 +14,7 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 import { Widget } from '../options';
-import { setAttributeMCE } from '../util';
+import { genID, setAttributeMCE } from '../util';
 
 /**
  * Tiny WidgetHub plugin.
@@ -37,8 +37,7 @@ export class DomSrv {
         if (oldId) {
             let newId = idMap[oldId];
             if (!newId) {
-                const ext = Math.random().toString(32).substring(2, 5);
-                newId = oldId + ext;
+                newId = genID();
                 idMap[oldId] = newId;
             }
             el.id = newId;
@@ -56,14 +55,13 @@ export class DomSrv {
                         const oldId = attr.substring(1);
                         let newId = idMap[oldId];
                         if (!newId) {
-                            const ext = Math.random().toString(32).substring(2, 5);
-                            newId = oldId + ext;
+                            newId = genID();
                             idMap[oldId] = newId;
                         }
                         setAttributeMCE(el, dataX, "#" + newId);
                     } else {
                         // Generar un ID único
-                        const newId = 'd' + Math.random().toString(32).substring(2);
+                        const newId = genID();
 
                         // Clonar el elemento (deep clone si quieres incluir hijos)
                         /** @type {any} */

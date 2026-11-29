@@ -29,21 +29,21 @@ const widget2 = {
 const widget3 = {
     key: 'w3',
     selectors: ['div[data-prop="w3"]'],
-    requires: { url: " http://google.net/w3.min.js  " }
+    requires: { url: " https://google.net/w3.min.js  " }
 };
 /** @type {any} */
 const widget4 = {
     key: 'w4',
     parameters: [{ key: 'a', value: 11 }],
     selectors: 'div[data-prop="w4"]',
-    requires: 'http://google.net/w4.min.js | div[data-prop="w4"].active'
+    requires: 'https://google.net/w4.min.js | div[data-prop="w4"].active'
 };
 /** @type {any} */
 const widget5 = {
     key: 'w5',
     parameters: [{ key: 'a', value: 11 }],
     selectors: 'div[data-prop="w5"]',
-    requires: { url: 'http://google.net/w5.min.js', query: 'div[data-prop="w5"].active' }
+    requires: { url: 'https://google.net/w5.min.js', query: 'div[data-prop="w5"].active' }
 };
 /** @type {any[]} */
 const rawWidgets = [widget1, widget2, widget3, widget4, widget5];
@@ -134,7 +134,7 @@ describe('dependencies', () => {
 
         const scripts = editor.getBody().querySelectorAll(jsareaSelector + ' script');
         expect(scripts).toHaveLength(1);
-        expect([...scripts].map(s => s.src)).toEqual(expect.arrayContaining(['http://google.net/w4.min.js']));
+        expect([...scripts].map(s => s.src)).toEqual(expect.arrayContaining(['https://google.net/w4.min.js']));
     });
 
     it('addRequires does not add widget dependency when conditional is not meet (using object notation for condition)', () => {
@@ -153,11 +153,11 @@ describe('dependencies', () => {
 
         const scripts = editor.getBody().querySelectorAll(jsareaSelector + ' script');
         expect(scripts).toHaveLength(1);
-        expect([...scripts].map(s => s.src)).toEqual(expect.arrayContaining(['http://google.net/w5.min.js']));
+        expect([...scripts].map(s => s.src)).toEqual(expect.arrayContaining(['https://google.net/w5.min.js']));
     });
 
     it('cleanUnusedRequires removes widget dependency when condition is not met (using object notation for condition)', () => {
-        const editor = createEditor('<div data-prop="w5" class="w5"></div><div class="' + JSAREACLASSNAME + '"><script src="http://google.net/w5.min.js"></script></div>');
+        const editor = createEditor('<div data-prop="w5" class="w5"></div><div class="' + JSAREACLASSNAME + '"><script src="https://google.net/w5.min.js"></script></div>');
         const changes = cleanUnusedRequires(editor);
         expect(changes).toBeGreaterThan(0);
 

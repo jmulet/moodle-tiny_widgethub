@@ -61,7 +61,7 @@ class get_widgetsnoyml extends external_api {
      */
     public static function execute($contextid) {
         // Validate parameters.
-        $params = self::validate_parameters(self::execute_parameters(), ['contextid' => $contextid]);
+        self::validate_parameters(self::execute_parameters(), ['contextid' => $contextid]);
 
         // Security checks.
         /** @var \context $context */

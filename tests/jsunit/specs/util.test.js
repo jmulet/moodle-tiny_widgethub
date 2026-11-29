@@ -211,9 +211,9 @@ describe('utils module tests', () => {
         let elem = document.createElement('SPAN');
         elem.classList.add('cl1', 'cl2');
         U.toggleClass(elem, 'cl3', 'cl4');
-        expect([...elem.classList].sort()).toStrictEqual(['cl1', 'cl2', 'cl3', 'cl4']);
+        expect([...elem.classList].sort((a, b) => a.localeCompare(b))).toStrictEqual(['cl1', 'cl2', 'cl3', 'cl4']);
         U.toggleClass(elem, 'cl1', 'cl3');
-        expect([...elem.classList].sort()).toStrictEqual(['cl2', 'cl4']);
+        expect([...elem.classList].sort((a, b) => a.localeCompare(b))).toStrictEqual(['cl2', 'cl4']);
     });
 
     test.each([

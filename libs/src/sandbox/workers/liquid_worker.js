@@ -21,8 +21,7 @@
  * @copyright   2026 Josep Mulet Pol <pep.mulet@gmail.com>
  * @license     http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-import { protoNullify } from "./common_worker.js";
-import { disableWorkerAPIs } from "./common_worker.js";
+import { protoNullify, disableWorkerAPIs } from "./common_worker.js";
 import { Liquid } from 'liquidjs/dist/liquid.browser.mjs';
 
 const engine = new Liquid({ cache: false });

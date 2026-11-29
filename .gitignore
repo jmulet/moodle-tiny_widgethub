@@ -4,8 +4,10 @@ coverage/
 **/jsunit/src
 presets/*.txt
 TODO
-.claude
+.scannerwork/
+.claude/
 CLAUDE.md
+docker-compose.yml
 .hashes-presets-tiny.*
 package-lock.json
 .DS_Store

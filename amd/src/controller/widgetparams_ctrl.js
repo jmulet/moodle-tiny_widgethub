@@ -20,7 +20,7 @@ import { getFilterSrv } from '../service/filter_service';
 import { getModalSrv } from '../service/modal_service';
 import { getTemplateSrv } from '../service/template_service';
 import { getUserStorage } from '../service/userstorage_service';
-import { removeRndFromCtx } from '../util';
+import { loadFontCss, removeRndFromCtx } from '../util';
 import Config from 'core/config';
 import Common from '../common';
 const allCss = `${Config.wwwroot}/theme/styles.php/${Config.theme}/${Config.themerev}_1/all`;
@@ -191,6 +191,7 @@ export class WidgetParamsCtrl {
       if (!this.modal?.body) {
          return;
       }
+      const fontCss = await loadFontCss(allCss);
       const body = this.modal.body[0];
       const widgetHtml = await this.generateInterpolatedCode(ctxFromDialogue);
       const previewElem = body.querySelector(`#${idtabpane}_1`);
@@ -211,7 +212,7 @@ export class WidgetParamsCtrl {
                              <meta name="viewport" content="width=device-width, initial-scale=1">
                              <base href="about:srcdoc">
                              <link rel="stylesheet" href="${allCss}">
-                             <style>${Common.fontCss}</style>
+                             <style>${fontCss}</style>
                          </head>
                          <body class="p3">
                              ${widgetHtml}

@@ -492,7 +492,7 @@ export const bindingsFactoryAPI = Object.freeze(
                     } else {
                         st?.removeProperty(styName);
                     }
-                    // TODO: better way to update data-mce-style
+                    // Use better way to update data-mce-style.
                     elem?.setAttribute('data-mce-style', st?.cssText ?? '');
                 }
             };
@@ -569,7 +569,7 @@ export const bindingsFactoryAPI = Object.freeze(
                         newValue = val + '';
                     }
                     st?.setProperty(styName, newValue);
-                    // TODO: better way to update data-mce-style
+                    // Use a better way to update data-mce-style.
                     elem?.setAttribute('data-mce-style', st?.cssText ?? '');
                 }
             };

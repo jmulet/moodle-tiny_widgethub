@@ -249,7 +249,7 @@ function vdomCreate(payload) {
                 patch.value = mutation.target.textContent;
                 // Record the child index so the host can update only this text node
                 // without touching sibling elements.
-                patch.textNodeIndex = Array.from(target.parentNode?.childNodes ?? []).indexOf(/** @type {ChildNode} */ (target));
+                patch.textNodeIndex = Array.from(target.parentNode?.childNodes ?? []).indexOf(/** @type {ChildNode} */(target));
             } else if (mutation.type === 'childList') {
                 patch.type = 'nodes';
                 if (target.nodeType === 1) {
@@ -467,7 +467,7 @@ async function vdomFilter(html, filters) {
                         return doc.body;
                     };
                 }
-                // TODO: editor is going to be removed, use body instead.
+                // The editor is going to be removed, use body instead.
                 try {
                     const executor = new Function('text', 'editor', 'body', 'opts', 'window', 'document', '$', f.code);
                     let filterResult = executor(html, fakeEditor, doc.body, f.opts || {}, { document: doc }, doc, jQuery);
@@ -547,10 +547,14 @@ async function vdomFilter(html, filters) {
     }
 
     const channel = new MessageChannel();
+    const parentOrigin = document.documentElement.dataset.parentOrigin;
+    if (!parentOrigin || new URL(parentOrigin).origin !== parentOrigin) {
+        throw new Error('Invalid parent origin');
+    }
     window.parent.postMessage({
         type: 'tiny_widgethub_dom_sandbox_init',
         status: 'ready'
-    }, '*', [channel.port2]);
+    }, parentOrigin, [channel.port2]);
     port1 = channel.port1;
     port1.onmessage = onChannelMessage;
 })();

@@ -61,7 +61,7 @@ class get_backup extends external_api {
      */
     public static function execute($contextid) {
         // Validate parameters.
-        $params = self::validate_parameters(self::execute_parameters(), ['contextid' => $contextid]);
+        self::validate_parameters(self::execute_parameters(), ['contextid' => $contextid]);
 
         // Security checks. Any administrator can backup widgets.
         /** @var \context $context */

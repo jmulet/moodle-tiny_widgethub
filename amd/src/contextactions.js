@@ -382,7 +382,7 @@ export class ContextActionsManager {
     }
 
     async init() {
-        if (!this.staticInitPromise) {
+        if (this.staticInitPromise === undefined) {
             this.staticInitPromise = (async () => {
                 this.i18n = await this.loadStrings();
                 this.predefinedActions = predefinedActionsFactory(this.editor, this.domSrv, this.modalSrv, this.widgetCutClipboard);

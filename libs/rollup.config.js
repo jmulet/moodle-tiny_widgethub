@@ -40,7 +40,7 @@ export default [
         ],
         onwarn(warning, warn) {
             // 1. Ignore @__PURE__ comment parsing warnings from vendor packages
-            if (warning.message && warning.message.includes('contains an annotation that Rollup cannot interpret')) {
+            if (warning.message?.includes('contains an annotation that Rollup cannot interpret')) {
                 return;
             }
 

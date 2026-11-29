@@ -29,16 +29,16 @@ import { get_string } from 'core/str';
 import { getTemplateSrv, createDefaultsForParam } from './service/template_service';
 import { applyPartials, getGlobalConfig, getMoodleVersion } from './options';
 import common from './common';
-import { compareVersion, sanitizeSvg } from './util';
+import { compareVersion, genID, sanitizeSvg } from './util';
 import { getInstanceForElementId } from 'editor_tiny/editor';
-import { pathJoin, buildFontCss } from './util';
+import { pathJoin, loadFontCss } from './util';
 import Config from 'core/config';
 
 
 const { component } = common;
-const randomKey = Math.random().toString(36).substring(2, 8);
+const randomKey = genID('username_sample-');
 const DEFAULT_DOC =
-    `key: username_sample-${randomKey}
+    `key: ${randomKey}
 name: Minimal sample widget
 category: Examples
 icon: fa fa-cube
@@ -718,7 +718,6 @@ export default class WidgetSettings {
                                 sessionStorage.setItem(`${component}_trusted`, trusted.join(','));
                             }
                             doSubmit();
-                            return;
                         }).catch(() => {
                             // Cancelled
                         });
@@ -826,6 +825,7 @@ export default class WidgetSettings {
                 }
             } catch (e) {
                 // Otherwise use the one shipped with the plugin.
+                console.warn('jquery path not found', e);
                 jqUrl = pathJoin(Config.wwwroot,
                     `lib/editor/tiny/plugins/${common.componentName}/assets.php?type=js&name=jquery371&v=${Config.jsrev}`);
             }
@@ -834,16 +834,16 @@ export default class WidgetSettings {
         const requiresJquery = jqUrl !== '' && jqUrl !== 'none';
         let scripts = '';
         if (requiresJquery) {
-            scripts += `<script src="${jqUrl}"><\/script>\n`;
+            scripts += `<script src="${jqUrl}"></script>\n`;
         }
         if (bsUrl !== '' && bsUrl !== 'none') {
-            scripts += `<script src="${bsUrl}"><\/script>\n`;
+            scripts += `<script src="${bsUrl}"></script>\n`;
         }
         let initScript = '';
         if (bsVersion === 5) {
-            initScript = `<script>document.querySelectorAll('[data-bs-toggle="popover"]').forEach(el=>{new bootstrap.Popover(el,{trigger:'hover'});});<\/script>`;
+            initScript = `<script>document.querySelectorAll('[data-bs-toggle="popover"]').forEach(el=>{new bootstrap.Popover(el,{trigger:'hover'});});</script>`;
         } else if (requiresJquery && bsVersion === 4) {
-            initScript = `<script>$('body').popover({selector:'[data-toggle="popover"]',trigger:'hover'});<\/script>`;
+            initScript = `<script>$('body').popover({selector:'[data-toggle="popover"]',trigger:'hover'});</script>`;
         }
 
         const tinyContent = this.tinyPreviewStrategy?.getValue();
@@ -879,7 +879,7 @@ export default class WidgetSettings {
         rebuildSrcdoc();
 
         if (fontCss === null) {
-            buildFontCss(allCss).then(css => {
+            loadFontCss(allCss).then(css => {
                 fontCss = css;
                 rebuildSrcdoc();
             });

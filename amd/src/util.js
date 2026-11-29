@@ -28,9 +28,17 @@
  * @returns {string} a randomID
  */
 export function genID(prefix = 'g') {
-    const timePart = Date.now().toString(32);
-    const randPart = Math.floor(Math.random() * 1e6).toString(32);
-    return `${prefix}-${timePart}${randPart}`;
+    const bytes = new Uint8Array(8);
+    if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
+        crypto.getRandomValues(bytes);
+    } else {
+        for (let i = 0; i < bytes.length; i++) {
+            bytes[i] = Math.floor(Math.random() * 256);
+        }
+    }
+    const rand = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+    const sep = /[-_]$/.test(prefix) ? '' : '_';
+    return `${prefix}${sep}${rand}`;
 }
 
 /**
@@ -820,7 +828,7 @@ function blobToDataUri(blob) {
  * @param {string} cssUrl
  * @returns {Promise<string>}
  */
-export async function buildFontCss(cssUrl) {
+async function buildFontCss(cssUrl) {
     let fontCssCache = '';
     const css = await (await fetch(cssUrl, { credentials: 'same-origin' })).text();
     const faces = css.match(/@font-face\s*{[^}]*}/g) || [];
@@ -848,6 +856,36 @@ export async function buildFontCss(cssUrl) {
     }
     fontCssCache = out.join('\n');
     return fontCssCache;
+}
+
+/** @type {string} */
+let fontCss = '';
+/** @type {Promise<string> | null} */
+let fontCssPromise = null;
+
+/**
+ * Loads and caches the font CSS for sandboxed iframes.
+ * @param {string} cssUrl
+ * @returns {Promise<string>}
+ */
+export function loadFontCss(cssUrl) {
+    if (!fontCssPromise) {
+        fontCssPromise = buildFontCss(cssUrl).then(css => {
+            fontCss = css;
+            return css;
+        });
+    }
+    return fontCssPromise;
+}
+
+/**
+ * Returns the font CSS, starting its lazy load when needed.
+ * @param {string} cssUrl
+ * @returns {string}
+ */
+export function getFontCss(cssUrl) {
+    loadFontCss(cssUrl).catch(() => '');
+    return fontCss;
 }
 
 /**

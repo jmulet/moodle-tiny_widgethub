@@ -46,7 +46,7 @@ function checkAlphabeticalOrder(filename = "string_data.txt") {
         }
 
         // 1. Create a sorted copy of the keys
-        const sortedKeys = [...keys].sort();
+        const sortedKeys = [...keys].sort((a, b) => a.localeCompare(b));
 
         // 2. Check if the original array is equal to the sorted array
         const isSorted = keys.every((key, index) => key === sortedKeys[index]);

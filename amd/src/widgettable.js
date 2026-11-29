@@ -173,7 +173,7 @@ export default {
             const target = (e.target);
 
             // Verify that 'matches' exists for safety (in case the event comes from document or window)
-            if (target?.matches && target.matches(checkSelector)) {
+            if (target?.matches?.(checkSelector)) {
                 toggleDeleteBtn();
 
                 // If one is unchecked, uncheck the selectAll
