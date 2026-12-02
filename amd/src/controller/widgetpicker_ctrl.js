@@ -28,6 +28,7 @@ import { get_string } from 'core/str';
 import Common from '../common';
 import { getWidgetParamsFactory } from '../controller/widgetparams_ctrl';
 import { getEditorOptions, getGlobalConfig, isManagePlugin } from '../options';
+import { getPreviewStrategy } from './previewstrategy';
 import { getModalSrv } from '../service/modal_service';
 import { getTemplateSrv } from '../service/template_service';
 import { getUserStorage } from '../service/userstorage_service';
@@ -192,36 +193,15 @@ export class WidgetPickerCtrl {
         }
         this.previewAnimFrame = requestAnimationFrame(() => {
             this.previewAnimFrame = null;
-            let colourmode = '';
             const theme = document.documentElement.getAttribute('data-bs-theme');
-            if (theme) {
-                colourmode = ` data-bs-theme="${theme}" data-colourmode="${theme}"`;
-            }
-            /** @type {HTMLIFrameElement | null} */
-            let previewIframe = previewElem.querySelector('iframe');
-            if (!previewIframe) {
-                console.log("Creating preview iframe ...");
-                const previewIframe = document.createElement('iframe');
-                previewIframe.setAttribute('sandbox', 'allow-scripts');
-                previewIframe.style.border = 'none';
-                previewIframe.style.width = '100%';
-                previewIframe.style.height = '150px';
-            }
-            // @ts-ignore
-            previewIframe.srcdoc = `
-            <!DOCTYPE html>
-            <html${colourmode} lang="${Config.language}">
-            <head>
-                <meta charset="utf-8">
-                <base href="about:srcdoc">
-                <link rel="stylesheet" href="${allCss}">
-                <style>${getFontCss(allCss)}</style>
-            </head>
-            <body>
-                ${widgetHtml}
-            </body>
-            </html>
-            `;
+            const strategy = getPreviewStrategy();
+            Promise.resolve(strategy.render(previewElem, widgetHtml, {
+                stylesheet: allCss,
+                fontCss: getFontCss(allCss),
+                language: Config.language,
+                theme: theme ?? undefined,
+                height: '150px',
+            })).catch((ex) => console.error("Cannot render preview", ex));
         });
     }
 

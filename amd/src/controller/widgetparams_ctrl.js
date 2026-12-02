@@ -16,6 +16,7 @@
 
 import { getFormCtrl } from '../controller/form_ctrl';
 import { getListeners } from '../extension';
+import { getPreviewStrategy } from './previewstrategy';
 import { getFilterSrv } from '../service/filter_service';
 import { getModalSrv } from '../service/modal_service';
 import { getTemplateSrv } from '../service/template_service';
@@ -211,32 +212,19 @@ export class WidgetParamsCtrl {
       const widgetHtml = preview.custom
          ? await this.renderPreview(ctxFromDialogue)
          : await this.generateInterpolatedCode(ctxFromDialogue);
+      /** @type {HTMLDivElement | null} */
       const previewElem = body.querySelector(`#${idtabpane}_1`);
       if (previewElem) {
-         const previewIframe = previewElem.querySelector('iframe');
-         if (previewIframe) {
-            let colourmode = '';
-            // Check if the html has a colour mode
-            const theme = document.documentElement.getAttribute('data-bs-theme');
-            if (theme) {
-               colourmode = ` data-bs-theme="${theme}" data-colourmode="${theme}"`;
-            }
-            previewIframe.srcdoc = `
-                         <!DOCTYPE html>
-                         <html${colourmode} lang="${Config.language}">
-                         <head>
-                             <meta charset="utf-8">
-                             <meta name="viewport" content="width=device-width, initial-scale=1">
-                             <base href="about:srcdoc">
-                             <link rel="stylesheet" href="${allCss}">
-                             <style>${fontCss}</style>
-                         </head>
-                         <body class="p3">
-                             ${widgetHtml}
-                         </body>
-                         </html>
-                         `;
-         }
+         const theme = document.documentElement.getAttribute('data-bs-theme');
+         const strategy = getPreviewStrategy();
+         await strategy.render(previewElem, widgetHtml, {
+            stylesheet: allCss,
+            fontCss,
+            language: Config.language,
+            theme: theme ?? undefined,
+            bodyClass: 'p3',
+            height: '400px',
+         });
       }
    }
 
