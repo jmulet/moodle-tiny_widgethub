@@ -64,6 +64,12 @@ import z from 'zod';
  * @property {string} actions
  */
 
+/**
+ * @typedef {Object} PreviewConfig
+ * @property {string} template
+ * @property {'mustache' | 'ejs' | 'liquid'} [engine]
+ */
+
 
 // Schema for linting
 
@@ -250,6 +256,24 @@ const ActionSchema = z.object({
     }
 });
 
+// Schema for the widget preview configuration
+const PreviewConfigSchema = z.object({
+    template: z.string().optional().describe("*The template used only to render the widget preview."),
+    engine: z.enum(['mustache', 'ejs', 'liquid']).optional()
+        .describe("Optional. Template engine used by the preview template. Defaults to the widget engine."),
+}).superRefine((data, ctx) => {
+    if (data.template === undefined) {
+        ctx.addIssue({
+            code: 'custom',
+            message: "The 'template' property is required when 'preview' is an object.",
+            path: ['template']
+        });
+    }
+});
+
+const PreviewSchema = z.union([z.boolean(), PreviewConfigSchema])
+    .describe("Optional. Set to false to disable previews, true to use the widget template, or provide a custom preview template.");
+
 // Make all fields optional
 const PartialSchema = PartialParamSchema.extend({
     partial: z.string().regex(/^([A-Z0-9_]+)$/).describe('A parameter name defined in the partials file')
@@ -284,6 +308,7 @@ const normalWidgetSchema = z.object({
     engine: z.enum(['mustache', 'ejs', 'liquid']).optional().describe("Optional. It can either be mustache or ejs or liquid. Defaults to mustache."),
     template: z.string().optional().describe("*The template of the widget. Cannot be used with filter."),
     filter: z.string().optional().describe("*The template of the filter. Cannot be used with template."),
+    preview: PreviewSchema.optional().describe("Optional. Set to false to disable previews, true to use the widget template, or provide a custom preview template."),
     selectors: z.union([z.string(), z.array(z.string())]).optional().describe("Optional. CSS selectors to identify the widget."),
     insertquery: z.string().optional().describe("Optional. CSS selector where to insert content in SELECTION mode"),
     unwrap: z.string().optional().describe("Optional. CSS selectors of template content to extract on unwrap."),
@@ -374,4 +399,5 @@ export const widgetAutocompletions = {
     PARAMETERS_OPTIONS: schemaToAutocomplete(ParamSchema),
     OPTIONS_OPTIONS: schemaToAutocomplete(ParamOptionSchema),
     BIND_OPTIONS: schemaToAutocomplete(BindObjectSchema),
+    PREVIEW_OPTIONS: schemaToAutocomplete(PreviewConfigSchema),
 };

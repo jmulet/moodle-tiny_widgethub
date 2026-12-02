@@ -11,6 +11,15 @@ template: |
      <span class="twh-caption-counter">$string.ibvgdrive_category</span><span class="twh-caption-title">: {{title}}</span></div>
     </div>
   <p><br></p>
+preview:
+  template: |
+    <div class="d-flex align-items-center border rounded p-3" style="max-width:{{maxWidth}}px">
+      <i class="fa fa-vimeo fa-3x text-info me-3"></i>
+      <div>
+        <div class="fw-bold">Vimeo</div>
+        <div class="small text-muted">{{#title}}{{title}}{{/title}}{{^title}}{{vimeoId}}{{/title}}</div>
+      </div>
+    </div>
 parameters:
   - name: vimeoId
     value: "823111497"
@@ -33,4 +42,4 @@ parameters:
     min: 0
 scope: ^page-mod-(book|page|assign|quizz)-
 author: Josep Mulet Pol <pep.mulet@gmail.com>
-version: 2.0.1
+version: 2.0.2

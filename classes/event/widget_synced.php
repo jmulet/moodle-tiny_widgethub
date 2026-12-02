@@ -29,7 +29,7 @@ use tiny_widgethub\constants;
 /**
  * Event triggered when the widget repository is synchronised.
  */
-class repository_synced extends \core\event\base {
+class widget_synced extends \core\event\base {
     /**
      * Initialise the event data.
      */
@@ -44,7 +44,7 @@ class repository_synced extends \core\event\base {
      * @return string The localised event name.
      */
     public static function get_name() {
-        return get_string('eventrepositorysynced', constants::COMPONENT);
+        return get_string('eventwidgetsynced', constants::COMPONENT);
     }
 
     /**

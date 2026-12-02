@@ -35833,6 +35833,12 @@ function superRefine(fn, params) {
  * @property {string} actions
  */
 
+/**
+ * @typedef {Object} PreviewConfig
+ * @property {string} template
+ * @property {'mustache' | 'ejs' | 'liquid'} [engine]
+ */
+
 
 // Schema for linting
 
@@ -36019,6 +36025,24 @@ const ActionSchema = object({
     }
 });
 
+// Schema for the widget preview configuration
+const PreviewConfigSchema = object({
+    template: string$2().optional().describe("*The template used only to render the widget preview."),
+    engine: _enum(['mustache', 'ejs', 'liquid']).optional()
+        .describe("Optional. Template engine used by the preview template. Defaults to the widget engine."),
+}).superRefine((data, ctx) => {
+    if (data.template === undefined) {
+        ctx.addIssue({
+            code: 'custom',
+            message: "The 'template' property is required when 'preview' is an object.",
+            path: ['template']
+        });
+    }
+});
+
+const PreviewSchema = union([boolean(), PreviewConfigSchema])
+    .describe("Optional. Set to false to disable previews, true to use the widget template, or provide a custom preview template.");
+
 // Make all fields optional
 const PartialSchema = PartialParamSchema.extend({
     partial: string$2().regex(/^([A-Z0-9_]+)$/).describe('A parameter name defined in the partials file')
@@ -36053,6 +36077,7 @@ const normalWidgetSchema = object({
     engine: _enum(['mustache', 'ejs', 'liquid']).optional().describe("Optional. It can either be mustache or ejs or liquid. Defaults to mustache."),
     template: string$2().optional().describe("*The template of the widget. Cannot be used with filter."),
     filter: string$2().optional().describe("*The template of the filter. Cannot be used with template."),
+    preview: PreviewSchema.optional().describe("Optional. Set to false to disable previews, true to use the widget template, or provide a custom preview template."),
     selectors: union([string$2(), array(string$2())]).optional().describe("Optional. CSS selectors to identify the widget."),
     insertquery: string$2().optional().describe("Optional. CSS selector where to insert content in SELECTION mode"),
     unwrap: string$2().optional().describe("Optional. CSS selectors of template content to extract on unwrap."),
@@ -36143,6 +36168,7 @@ const widgetAutocompletions = {
     PARAMETERS_OPTIONS: schemaToAutocomplete(ParamSchema),
     OPTIONS_OPTIONS: schemaToAutocomplete(ParamOptionSchema),
     BIND_OPTIONS: schemaToAutocomplete(BindObjectSchema),
+    PREVIEW_OPTIONS: schemaToAutocomplete(PreviewConfigSchema),
 };
 
 const ALIAS = Symbol.for('yaml.alias');
@@ -43227,6 +43253,8 @@ function getOptionsFor(flatTree) {
         return widgetAutocompletions.OPTIONS_OPTIONS;
     } else if (flatTree.filter(e => e !== '^' && e !== '-')[0] === 'bind') {
         return widgetAutocompletions.BIND_OPTIONS;
+    } else if (flatTree.filter(e => e !== '^' && e !== '-')[0] === 'preview') {
+        return widgetAutocompletions.PREVIEW_OPTIONS;
     }
     return null;
 }

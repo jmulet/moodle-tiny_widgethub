@@ -47,6 +47,7 @@ const widget = {
     key: 'k1',
     name: "widget-name",
     template: "template definition",
+    preview: { template: "template definition", engine: undefined, custom: false },
     defaults: { p1: "a", p2: 11 },
     insertquery: ".ins-point",
     parameters: [
@@ -136,6 +137,52 @@ describe("WidgetParamsCtrl Suite I", () => {
         await widgetParamsCtrl.updatePreview('tab', ctxFromDialogue);
         expect(widgetParamsCtrl.generateInterpolatedCode).toHaveBeenCalledWith(ctxFromDialogue);
         expect(body.find('#tab_1 iframe').prop('srcdoc')).toContain('The content goes here!');
+    });
+
+    it('Must render the preview with the custom preview template and engine', async () => {
+        widgetParamsCtrl.widget = {
+            ...widget,
+            preview: { template: '<p>{{p1}}</p>', engine: 'ejs', custom: true }
+        };
+        mockTemplateSrv.render = jest.fn().mockResolvedValue('<p>Custom preview</p>');
+        const ctx = { p1: 'value' };
+        const preview = await widgetParamsCtrl.renderPreview(ctx);
+        expect(mockTemplateSrv.render).toHaveBeenCalledWith(
+            '<p>{{p1}}</p>',
+            expect.objectContaining({ p1: 'value' }),
+            undefined,
+            'ejs'
+        );
+        expect(preview).toBe('<p>Custom preview</p>');
+    });
+
+    it('Must use the custom preview template in the preview tab', async () => {
+        const body = jQuery('<div><div id="tab_0"></div><div id="tab_1"><iframe></iframe></div></div>');
+        // @ts-ignore
+        widgetParamsCtrl.modal = { body };
+        widgetParamsCtrl.widget = {
+            ...widget,
+            preview: { template: '<p>Custom preview</p>', engine: undefined, custom: true }
+        };
+        widgetParamsCtrl.renderPreview = jest.fn().mockResolvedValue('<p>Custom preview output</p>');
+        widgetParamsCtrl.generateInterpolatedCode = jest.fn();
+        const ctxFromDialogue = { p: 123 };
+        await widgetParamsCtrl.updatePreview('tab', ctxFromDialogue);
+        expect(widgetParamsCtrl.renderPreview).toHaveBeenCalledWith(ctxFromDialogue);
+        expect(widgetParamsCtrl.generateInterpolatedCode).not.toHaveBeenCalled();
+        expect(body.find('#tab_1 iframe').prop('srcdoc')).toContain('Custom preview output');
+    });
+
+    it('Must not update the preview tab when preview is disabled', async () => {
+        const body = jQuery('<div><div id="tab_1"><iframe></iframe></div></div>');
+        // @ts-ignore
+        widgetParamsCtrl.modal = { body };
+        widgetParamsCtrl.widget = { ...widget, preview: null };
+        widgetParamsCtrl.generateInterpolatedCode = jest.fn();
+        widgetParamsCtrl.renderPreview = jest.fn();
+        await widgetParamsCtrl.updatePreview('tab', {});
+        expect(widgetParamsCtrl.generateInterpolatedCode).not.toHaveBeenCalled();
+        expect(widgetParamsCtrl.renderPreview).not.toHaveBeenCalled();
     });
 
     it('Must generate the interpolated code (without selection) from the form context', async () => {

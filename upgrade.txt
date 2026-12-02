@@ -106,3 +106,4 @@ Changes:
   - Removed preview support from `contextaction`.
   - Resolved issues flagged in security analysis.
   - Updated third-party libraries.
+  - Added the `preview` property to the YAML API. Use `preview: false` to disable widget previews or `preview: {template: ...}` to provide a custom preview template.

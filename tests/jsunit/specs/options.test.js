@@ -10,6 +10,7 @@ document?.body?.setAttribute("id", "page-mod-page-mod");
 
 const { register, getWidgetDict, Shared, Widget, applyPartials } = require('../src/options');
 const { _resetCacheForTesting } = require('../utilities');
+const coreAjax = require('core/ajax');
 
 
 /** @type {import('../src/options').RawWidget} */
@@ -165,6 +166,42 @@ describe('Options', () => {
         expect(snpt.isUsableInScope()).toBe(true);
     });
 
+    test('uses the widget template for preview by default', () => {
+        const snpt = new Widget({ ...rawSnpt, engine: 'ejs' });
+        expect(snpt.preview).toEqual({
+            template: rawSnpt.template,
+            engine: 'ejs',
+            custom: false
+        });
+    });
+
+    test('disables preview when preview is false', () => {
+        const snpt = new Widget({ ...rawSnpt, preview: false });
+        expect(snpt.preview).toBeNull();
+    });
+
+    test('uses a custom preview template and engine', () => {
+        const snpt = new Widget({
+            ...rawSnpt,
+            engine: 'mustache',
+            preview: { template: '<p>Short preview</p>', engine: 'ejs' }
+        });
+        expect(snpt.preview).toEqual({
+            template: '<p>Short preview</p>',
+            engine: 'ejs',
+            custom: true
+        });
+    });
+
+    test('falls back to the widget engine in custom previews', () => {
+        const snpt = new Widget({
+            ...rawSnpt,
+            engine: 'liquid',
+            preview: { template: '<p>Short preview</p>' }
+        });
+        expect(snpt.preview?.engine).toBe('liquid');
+    });
+
     test('not suitable in scope', () => {
         const snpt = new Widget({ ...rawSnpt2 });
         expect(snpt.isUsableInScope()).toBe(false);
@@ -275,6 +312,18 @@ describe('Options', () => {
         expect(snpt.template.indexOf("<p>Lorem ipsum dolor it.</p>") >= 0).toBe(true);
     });
 
+    test('Should expand the preview template with partials', () => {
+        const partial = {
+            "LOREM": 'Lorem ipsum dolor it.'
+        };
+        const snpt = {
+            ...rawSnpt,
+            preview: { template: '<p>__LOREM__</p>' }
+        };
+        applyPartials(snpt, partial);
+        expect(snpt.preview.template).toBe('<p>Lorem ipsum dolor it.</p>');
+    });
+
     test('It should expand partials on parameters', () => {
         const partial = {
             ID: { name: 'id', title: 'Identifier', value: '$RND' }
@@ -295,6 +344,33 @@ describe('Options', () => {
         expect(snpt.parameters[0]).toStrictEqual({ ...partial.ID, type: 'textfield', value: '12345' });
     });
 
+    test('Late editor data does not replace explicit widget definitions', async () => {
+        /** @type {any} */
+        let freshOptions;
+        jest.isolateModules(() => {
+            jest.doMock('../src/contextactions', () => ({
+                getContextMenuManager: () => ({ init: jest.fn() }),
+            }));
+            freshOptions = jest.requireActual('../src/options');
+        });
+        jest.dontMock('../src/contextactions');
 
+        coreAjax.call.mockReturnValueOnce([Promise.resolve({
+            widgetlist: JSON.stringify([rawSnpt2]),
+            partials: '{}',
+            additionalcss: '',
+            cfg: '{}',
+        })]);
+
+        const editor = global.Mocks.editorFactory();
+        editor.mode = { set: jest.fn() };
+        editor.dom.get = jest.fn();
+        editor.dom.add = jest.fn();
+        editor.dom.select = jest.fn().mockReturnValue([{}]);
+        freshOptions.setWidgetDefinitions(editor, { ...rawSnpt, key: 'preview' }, '');
+        await freshOptions.fetchEditorData(-1);
+
+        expect(Object.keys(freshOptions.getWidgetDict(editor))).toEqual(['preview']);
+    });
 
 });

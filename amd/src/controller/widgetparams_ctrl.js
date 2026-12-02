@@ -148,6 +148,20 @@ export class WidgetParamsCtrl {
    }
 
    /**
+    * @param {Object.<string, any>} ctx
+    * @returns {Promise<string>} The rendered preview template
+    */
+   renderPreview(ctx) {
+      const preview = this.widget.preview;
+      if (!preview) {
+         return Promise.resolve('');
+      }
+      const toInterpolate = Object.assign(Object.create(null), this.widget.defaults, ctx ?? {});
+      return this.templateSrv.render(preview.template ?? "", toInterpolate,
+         this.widget.I18n, preview.engine);
+   }
+
+   /**
     * @param {Object.<string, any>} ctxFromDialogue
     * @returns {Promise<string>}
     */
@@ -188,12 +202,15 @@ export class WidgetParamsCtrl {
     * @returns
     */
    async updatePreview(idtabpane, ctxFromDialogue) {
-      if (!this.modal?.body) {
+      const preview = this.widget.preview;
+      if (!this.modal?.body || !preview) {
          return;
       }
       const fontCss = await loadFontCss(allCss);
       const body = this.modal.body[0];
-      const widgetHtml = await this.generateInterpolatedCode(ctxFromDialogue);
+      const widgetHtml = preview.custom
+         ? await this.renderPreview(ctxFromDialogue)
+         : await this.generateInterpolatedCode(ctxFromDialogue);
       const previewElem = body.querySelector(`#${idtabpane}_1`);
       if (previewElem) {
          const previewIframe = previewElem.querySelector('iframe');

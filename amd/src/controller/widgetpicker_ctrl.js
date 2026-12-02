@@ -162,8 +162,8 @@ export class WidgetPickerCtrl {
         const key = group?.dataset?.key ?? '';
 
         const widget = widgetTable[key];
-        if (!widget || widget.isFilter()) {
-            // Filters do not offer preview
+        if (!widget || !widget.preview || widget.isFilter()) {
+            // Filters and widgets with preview disabled do not offer preview
             return;
         }
         /** @type {string | undefined} */
@@ -479,11 +479,16 @@ export class WidgetPickerCtrl {
      * @returns {Promise<string>}
      */
     async generatePreview(widget) {
+        if (!widget.preview) {
+            return '';
+        }
         await widget.loadDefinition(this.editor, false);
+        const preview = widget.preview;
+        if (!preview) {
+            return '';
+        }
         const toInterpolate = { ...widget.defaultsWithRepeatable(true) };
-        // Decide which template engine to use
-        const engine = widget.prop('engine');
-        return this.templateSrv.render(widget.template ?? "", toInterpolate, widget.I18n, engine);
+        return this.templateSrv.render(preview.template ?? "", toInterpolate, widget.I18n, preview.engine);
     }
 
     /**

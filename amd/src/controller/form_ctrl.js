@@ -159,13 +159,15 @@ export class FormCtrl {
       };
 
       const controls = widget.parameters.map(param => this.createControlHTML(this.editor.id, param, obtainCurrentValue(param)));
+      const isFilter = widget.isFilter();
 
       const ctx = {
          idtabpane: genID(),
          selectmode: this.editor.selection.getContent().trim().length > 0,
          name: widget.name,
          instructions: widget.instructions,
-         filter: widget.isFilter(),
+         filter: isFilter,
+         preview: !isFilter && widget.preview !== false && widget.preview !== null,
          controls: controls
       };
       return ctx;

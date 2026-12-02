@@ -137,9 +137,9 @@ function checkTemplate(parsed) {
     }
     if (engine === 'mustache') {
         return checkMustache(parsed);
-    } else {
-        return parsed;
     }
+    // There is no syntax checker for the other engines.
+    return 0;
 }
 
 /**

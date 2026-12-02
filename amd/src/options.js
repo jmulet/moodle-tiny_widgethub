@@ -62,6 +62,8 @@ const _cache = Object.seal(
 /** @type {Promise<void> | null} */
 let _fetchPromise = null;
 
+/** @type {boolean} */
+let _widgetDefinitionsOverridden = false;
 
 /**
  * Singleton fetch for editor data.
@@ -73,11 +75,13 @@ export const fetchEditorData = (contextId) => {
         return _fetchPromise;
     }
     _fetchPromise = getExternalService(contextId).getEditorData().then(data => {
-        _cache.widgetList = data.widgetlist;
+        if (!_widgetDefinitionsOverridden) {
+            _cache.widgetList = data.widgetlist;
+            _cache.widgetDict = undefined;
+        }
         _cache.partials = data.partials;
         _cache.additionalcss = data.additionalcss;
         _cache.cfg = data.cfg;
-        _cache.widgetDict = undefined;
     });
     return _fetchPromise;
 };
@@ -157,6 +161,7 @@ export function setWidgetDefinitions(editor, widget, css) {
         // Initialize _embedRevs before widgets are overwritten.
         getEmbedRevs(editor);
     }
+    _widgetDefinitionsOverridden = true;
     editor.mode.set(widget ? 'design' : 'readonly');
     _cache.widgetList = widget ? [widget] : [];
     // Clear cache.
@@ -429,6 +434,11 @@ export function applyPartials(widget, partials) {
             return partials[s1] ?? s0;
         });
     }
+    if (widget.preview && typeof widget.preview === 'object' && widget.preview.template) {
+        widget.preview.template = widget.preview.template.replace(regex, (s0, s1) => {
+            return partials[s1] ?? s0;
+        });
+    }
 
     // Expand partials in parameters.
     const parameters = widget.parameters;
@@ -490,6 +500,11 @@ export function applyPartials(widget, partials) {
  * @property {string} [query] - Condition in the form of a css query relative to editor's body. The dependency will be added if the query returns some node.
  */
 /**
+ * @typedef {Object} PreviewConfig
+ * @property {string} template - Template used only to render the widget preview.
+ * @property {'mustache' | 'ejs' | 'liquid'} [engine] - Engine used to render the preview template. Defaults to the widget engine.
+ */
+/**
  * @typedef {Object} RawWidget
  * @property {string} [plugin_release]
  * @property {number} [id]
@@ -501,9 +516,10 @@ export function applyPartials(widget, partials) {
  * @property {boolean} hasbindings - Computed
  * @property {string} [scope] - Regex for identifying allowed body ids
  * @property {string} [instructions]
- * @property {'mustache' | 'ejs'} [engine]
+ * @property {'mustache' | 'ejs' | 'liquid'} [engine]
  * @property {string} [template]
  * @property {string} [filter]
+ * @property {boolean | PreviewConfig} [preview] - Set to false to disable previews, true to use the template, or provide a custom preview template.
  * @property {Param[]} [parameters]
  * @property {Object.<string, Object<string, string>>} [I18n]
  * @property {string | string[]} [selectors]
@@ -631,6 +647,27 @@ export class Widget {
      */
     get template() {
         return this._widget.template ?? this._widget.filter ?? '';
+    }
+    /**
+     * @returns {{template: string, engine: ('mustache' | 'ejs' | 'liquid' | undefined), custom: boolean} | null}
+     */
+    get preview() {
+        const preview = this._widget.preview;
+        if (preview === false) {
+            return null;
+        }
+        if (preview && typeof preview === 'object') {
+            return {
+                template: preview.template ?? this.template,
+                engine: preview.engine ?? this._widget.engine,
+                custom: true
+            };
+        }
+        return {
+            template: this.template,
+            engine: this._widget.engine,
+            custom: false
+        };
     }
     /**
      * @returns {string | undefined}

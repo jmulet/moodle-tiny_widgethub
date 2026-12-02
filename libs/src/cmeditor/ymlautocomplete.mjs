@@ -66,6 +66,8 @@ function getOptionsFor(flatTree) {
         return widgetAutocompletions.OPTIONS_OPTIONS;
     } else if (flatTree.filter(e => e !== '^' && e !== '-')[0] === 'bind') {
         return widgetAutocompletions.BIND_OPTIONS;
+    } else if (flatTree.filter(e => e !== '^' && e !== '-')[0] === 'preview') {
+        return widgetAutocompletions.PREVIEW_OPTIONS;
     }
     return null;
 }

@@ -14,7 +14,8 @@ Optional keywords are marked with **[ ]**.
 | **`[selectors]`**     | `string` or `string[]` |  (Optional) Required if the widget uses bindings. Defines the CSS selector that identifies the widget root. If an array is used, the remaining selectors apply to the descendants of the root element. |
 | **`[engine]`**        | `'mustache'` or `'ejs'` or `'liquid'`   | (Optional) Defaults to `mustache`. Specifies the template engine used to render the template. Liquid is available from version 1.5.0.           |
 | **`template`**        | `string`                             | HTML markup interpolated and rendered in the Tiny Editor. It cannot be used together with filter.                                                | 
-| **`filter`**        | `string`                             | The code defining the filter. The global variables are `text` and `editor` refering to the initial HTML content and the Tiny editor API respectively. The filter must return an array of two elements `[result: text / boolean, message: string]`. It cannot be used together with template.                                             |
+| **`filter`**        | `string`                             | The code defining the filter. The global variables are `text` and `editor` refering to the initial HTML content and the Tiny editor API respectively. The filter must return an array of two elements `[result: text / boolean, message: string]`. It cannot be used together with template.                                             | 
+| **`[preview]`**        | `boolean` or `Preview`            | (Optional) Controls the widget preview. Set to `false` to disable previews, `true` to use the widget template, or provide a custom preview configuration. |
 | **`[unwrap]`**        | `string`                             | (Optional) A query selector for elements to extract from the `selectors` element. Use `'*'` for all.      |
 | **`[parameters]`**    | `Parameter[]`                        | (Optional) Defines variables used in the template. It is required if the template uses placeholders.  
 | **`[I18n]`**    | `Object`                        | (Optional) Un object of objects that specify the translation of strings into several languages. The key used to identify the current language must be `_lang`.   
@@ -43,6 +44,34 @@ The type ContextMenu is defined by
 | **`actions`**       | `string`                             | Space separated actions such as  `moveup`, `movedown`, `moveleft`, `moveright`, `insertafter`, `remove`, `printable`, `cut`. You can also write a vertical bar between actions to insert a separator between items.                          |
 
 ---  
+
+The type `Preview` is defined by
+
+| **Key**               | **Type**                              | **Description**                                                                                           |
+|-----------------------|---------------------------------------|-----------------------------------------------------------------------------------------------------------|
+| **`template`**        | `string`                              | Template used only to render the widget preview. It supports the same parameters and syntax as the main widget template. |
+| **`[engine]`**        | `'mustache'`, `'ejs'` or `'liquid'`   | (Optional) Template engine used by the preview template. Defaults to the widget `engine`. |
+
+The `preview` property accepts these values:
+
+- `preview: false` disables the picker hover preview and the Preview tab in the widget configuration dialog.
+- `preview: true` (or omitting the property) uses the widget template for the preview.
+- `preview: {template: '...'}` uses a custom preview template. This is useful when the real template depends on resources or markup that cannot be rendered safely in the sandboxed preview iframe.
+
+```yml
+preview: false
+```
+
+```yml
+preview:
+  template: |
+    <div class="border rounded p-3">
+      <i class="fa fa-image"></i>
+      <span>{{title}}</span>
+    </div>
+```
+
+---
 
 The `selectors` field is mandatory if the widget includes parameters with bindings. This field establishes a relationship between the HTML markup and the corresponding widget. For example, `selectors: a[data-toggle="popover"]` targets all anchor tags with the `data-toggle="popover"` attribute. If an array of selectors is specified, the subsequent conditions are evaluated against the children of the element matched by the first selector. For instance, `selectors: ['a[data-toggle="popover"]', 'i.fas']` matches anchor tags that contain an `i` element with the `fas` class.
 

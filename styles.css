@@ -56,9 +56,8 @@
   left: 0;
   width: 100%;
   height: 150px;
-  border: 1px solid var(--twh-gray, gray);
-  border-radius: 4px;
-  box-shadow: 3px 3px var(--twh-gray, gray);
+  padding-top: 10px;
+  border-top: 1px solid var(--twh-lightgray, lightgray);
   overflow: hidden;
   background: var(--twh-white, white);
   z-index: 1000;
@@ -560,7 +559,8 @@ h4.tiny_widgethub-headertext {
 
 .tiny_widgethub-previewtab {
   min-height: 200px;
-  max-height: 450px;
+  max-height: 400px;
+  padding: 15px;
   overflow: auto;
 }
 
@@ -740,7 +740,7 @@ h4.twh-subsub::before {
 
 i.fad.fa-stopwatch::before {
   content: "\f017";
-  font-family: "Font Awesome 6 Free", "FontAwesome";
+  font-family: "Font Awesome 6 Free", "FontAwesome", sans-serif;
   font-style: normal;
   font-weight: 900;
 }

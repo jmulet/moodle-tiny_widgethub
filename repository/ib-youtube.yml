@@ -13,6 +13,15 @@ template: |
     </div>
   </div>
   <p><br></p>
+preview:
+  template: |
+    <div class="d-flex align-items-center border rounded p-3" style="max-width:{{maxWidth}}px">
+      <i class="fa fa-youtube fa-3x text-danger me-3"></i>
+      <div>
+        <div class="fw-bold">YouTube</div>
+        <div class="small text-muted">{{#title}}{{title}}{{/title}}{{^title}}{{youtubeId}}{{/title}}</div>
+      </div>
+    </div>
 selectors: div.twh-video-container
 parameters:
   - name: youtubeId
@@ -41,4 +50,4 @@ contextmenu:
   - actions: cut printable
 scope: ^page-mod-(book|page|assign|quizz)-
 author: Josep Mulet Pol <pep.mulet@gmail.com>
-version: 2.0.1
+version: 2.0.2

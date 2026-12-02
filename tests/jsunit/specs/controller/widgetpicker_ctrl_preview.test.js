@@ -43,6 +43,7 @@ const widget1 = {
     defaultsWithRepeatable: jest.fn().mockReturnValue({ p1: "a", p2: 11 }),
     isSelectCapable: jest.fn().mockReturnValue(false),
     template: "<p>Hello</p>",
+    preview: { template: "<p>Hello</p>", engine: undefined, custom: false },
     parameters: [],
     prop: (/** @type {any} */ key) => undefined,
     isUsableInScope: () => true,

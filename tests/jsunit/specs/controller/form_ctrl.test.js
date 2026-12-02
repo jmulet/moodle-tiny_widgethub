@@ -96,6 +96,7 @@ describe("FormCtrl", () => {
         expect(ctx.name).toBe(widget.name);
         expect(ctx.instructions).toBeUndefined();
         expect(ctx.filter).toBe(false);
+        expect(ctx.preview).toBe(true);
         expect(ctx.controls).toStrictEqual([
             "%12345 - p1 - a%",
             "%12345 - p2 - 11%",
@@ -103,6 +104,19 @@ describe("FormCtrl", () => {
 
         expect(formCtrl.createControlHTML).toHaveBeenCalledTimes(2);
         expect(mockEditor.selection.getContent).toHaveBeenCalled();
+    });
+
+    it("FormCtrl hides preview when it is disabled or the widget is a filter", () => {
+        formCtrl.createControlHTML = jest.fn().mockReturnValue("");
+        /** @type {*} */
+        const widget = {
+            name: "widget-name",
+            defaults: {},
+            parameters: [],
+            isFilter: () => false
+        };
+        expect(formCtrl.createContext({ ...widget, preview: false }).preview).toBe(false);
+        expect(formCtrl.createContext({ ...widget, isFilter: () => true }).preview).toBe(false);
     });
 
 

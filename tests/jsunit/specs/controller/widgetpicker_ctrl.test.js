@@ -53,6 +53,7 @@ const widget1 = {
     defaultsWithRepeatable: jest.fn().mockReturnValue({ p1: "a", p2: 11 }),
     isSelectCapable: jest.fn().mockReturnValue(false),
     template: "<p>Hello</p>",
+    preview: { template: "<p>Hello</p>", engine: undefined, custom: false },
     parameters: [
         { name: "p1", value: "", type: "textfield" },
         { name: "p2", value: "", type: "textarea" },
@@ -259,6 +260,50 @@ describe("WidgetPickerCtrl", () => {
         expect(mockTemplateSrv.render).toHaveBeenCalledWith(widget1.template, widget1.defaults, undefined, undefined);
     });
 
+    it("Must generate a custom preview with its own engine", async () => {
+        const customWidget = {
+            ...widget1,
+            template: "<p>Full widget</p>",
+            preview: { template: "<p>Custom preview</p>", engine: "ejs", custom: true }
+        };
+        mockTemplateSrv.render = jest.fn().mockResolvedValue("<p>Custom preview</p>");
+        const preview = await widgetPickCtrl.generatePreview(customWidget);
+        expect(preview).toBe("<p>Custom preview</p>");
+        expect(mockTemplateSrv.render).toHaveBeenCalledWith(
+            "<p>Custom preview</p>",
+            customWidget.defaultsWithRepeatable(true),
+            customWidget.I18n,
+            "ejs"
+        );
+    });
+
+    it("Must not generate a preview when it is disabled", async () => {
+        const disabledWidget = { ...widget1, preview: null };
+        mockTemplateSrv.render = jest.fn();
+        const preview = await widgetPickCtrl.generatePreview(disabledWidget);
+        expect(preview).toBe('');
+        expect(mockTemplateSrv.render).not.toHaveBeenCalled();
+    });
+
+    it("Must read the preview configuration after loading a lazy widget", async () => {
+        const lazyWidget = {
+            ...widget1,
+            preview: { template: "", engine: undefined, custom: false },
+            loadDefinition: jest.fn().mockImplementation(() => {
+                lazyWidget.preview = { template: "<p>Loaded preview</p>", engine: "liquid", custom: true };
+                return Promise.resolve();
+            })
+        };
+        mockTemplateSrv.render = jest.fn().mockResolvedValue("<p>Loaded preview</p>");
+        await widgetPickCtrl.generatePreview(lazyWidget);
+        expect(mockTemplateSrv.render).toHaveBeenCalledWith(
+            "<p>Loaded preview</p>",
+            lazyWidget.defaultsWithRepeatable(true),
+            lazyWidget.I18n,
+            "liquid"
+        );
+    });
+
     it("onMouseEnterButton decides how to render preview", async () => {
         const btnGroup = document.createElement("div");
         btnGroup.classList.add("tiny_widgethub-btn-group");
@@ -303,6 +348,23 @@ describe("WidgetPickerCtrl", () => {
         expect(srcdocSetter).toHaveBeenCalledTimes(2);
         expect(srcdocSetter.mock.calls.every(args => args[0].includes("The preview"))).toBe(true);
         srcdocSetter.mockRestore();
+    });
+
+    it("onMouseEnterButton ignores the preview when it is disabled", async () => {
+        const btnGroup = document.createElement("div");
+        btnGroup.classList.add("tiny_widgethub-btn-group");
+        btnGroup.dataset.key = "k1";
+        btnGroup.innerHTML = '<button><i class="fa"></i></button>';
+        const mouseEvt = /** @type {any} */ ({ target: btnGroup.querySelector("i") });
+        const originalPreview = widget1.preview;
+        widget1.preview = null;
+        widgetPickCtrl.generatePreview = jest.fn();
+        try {
+            await widgetPickCtrl.onMouseEnterButton(mouseEvt);
+        } finally {
+            widget1.preview = originalPreview;
+        }
+        expect(widgetPickCtrl.generatePreview).not.toHaveBeenCalled();
     });
 
     it("Must create modal", async () => {

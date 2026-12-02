@@ -136,11 +136,11 @@ class PreviewStrategyTiny {
     }
     /**
      * @param {string} content
-     * @param {import('./options').RawWidget} [widget]
+     * @param {import('./options').RawWidget | null} [widget]
      * @param {string} [css]
      * @returns {boolean}
      */
-    render(content, widget, css = '') {
+    render(content, widget = null, css = '') {
         if (widget) {
             const isfilter = (!!widget.filter && !!widget.template);
             const isselectcapable = (!!widget.selectors && !!widget.insertquery);
@@ -154,12 +154,13 @@ class PreviewStrategyTiny {
         if (!tinyinstance) {
             return false;
         }
-        tinyinstance.setContent(content);
         // Tell WidgetHub that the plugin definition has changed.
         const plugin = tinyinstance.plugins[`${component}/plugin`];
-        if (typeof plugin?.widgetDefine === 'function') {
-            plugin.widgetDefine(widget, css);
+        if (typeof plugin?.widgetDefine !== 'function') {
+            return false;
         }
+        plugin.widgetDefine(widget, css);
+        tinyinstance.setContent(content);
         return true;
     }
 
@@ -654,7 +655,7 @@ export default class WidgetSettings {
 
         if (validation.msg) {
             this.log.error(validation.msg);
-        } else if (validation.html) {
+        } else if (validation.obj) {
             if (this.nodes.jsonArea) {
                 this.nodes.jsonArea.value = validation.json ?? '';
             }
@@ -662,7 +663,7 @@ export default class WidgetSettings {
                 this.nodes.ymlArea.value = yml;
             }
             this.tinyPreviewStrategy?.render(
-                validation.html ?? '<p></p>',
+                validation.html || '<p></p>',
                 validation.obj,
                 ''
             );
@@ -756,11 +757,8 @@ export default class WidgetSettings {
             let tries = 10;
             const interval = setInterval(() => {
                 if (this.tinyPreviewStrategy?.init()) {
-                    // Now it is safe to create preview
                     clearInterval(interval);
-                    if (this.id !== null && this.id !== 0) {
-                        this.nodes.refreshBtn?.click();
-                    }
+                    this.nodes.refreshBtn?.click();
                 }
                 tries--;
                 if (tries === 0) {

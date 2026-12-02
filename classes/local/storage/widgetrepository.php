@@ -58,8 +58,7 @@ class widgetrepository {
             debugging('Invalid Widget directory: ' . $workingdir, 'error');
             return $ret;
         }
-        $dirs[] = new \DirectoryIterator($realworkingdir);
-        foreach ($dirs as $fileinfo) {
+        foreach (new \DirectoryIterator($realworkingdir) as $fileinfo) {
             if (!$fileinfo->isDot()) {
                 // Process files with the given extensions.
                 $ext = strtolower(pathinfo($fileinfo->getFilename(), PATHINFO_EXTENSION));
@@ -366,7 +365,7 @@ class widgetrepository {
             }
         }
 
-        \tiny_widgethub\event\repository_synced::create([
+        \tiny_widgethub\event\widget_synced::create([
             'context' => \context_system::instance(),
             'other' => [
                 'created' => $created,
